@@ -45,10 +45,96 @@ Hasil pengujian:
 Ketiga instance menerima request. Jumlah request yang diterima setiap instance tidak harus sama persis karena request dikirim secara konkuren dan waktu pemrosesan dapat berbeda. Hasil ini membuktikan bahwa beban terdistribusi ke lebih dari satu instance, bukan hanya ditangani oleh satu instance.
 
 ## Hasil Setelah Scale-up (4 instance)
-- Distribusi request per instance: ...
+Setelah pengujian tiga instance selesai, dilakukan scale-up manual dengan menambahkan service `app4` pada konfigurasi Docker Compose dan menambahkan `server app4:8000;` ke dalam upstream Nginx.
+
+Skenario tiga instance dihentikan menggunakan:
+
+```powershell
+docker compose down
+```
+
+Kemudian konfigurasi empat instance dijalankan menggunakan:
+
+```powershell
+docker compose -f docker-compose.4.yml up --build -d
+```
+
+Status container diperiksa dengan:
+
+```powershell
+docker compose -f docker-compose.4.yml ps
+```
+
+Hasil pemeriksaan menunjukkan lima container aktif, yaitu `app1`, `app2`, `app3`, `app4`, dan `nginx`.
+
+Load test kembali dilakukan menggunakan 300 request dan concurrency maksimum 30 thread.
+
+Hasil pengujian:
+
+| Metrik | Hasil |
+|---|---:|
+| Total request | 300 |
+| Request berhasil | 300 |
+| Request gagal | 0 |
+| Total waktu | 1,07 detik |
+| Latensi rata-rata | 88,43 ms |
+| Latensi maksimum | 489,22 ms |
+
+**Distribusi request per instance:**
+
+| Instance | Jumlah request | Persentase |
+|---|---:|---:|
+| app1 | 86 | 28,7% |
+| app2 | 72 | 24,0% |
+| app3 | 71 | 23,7% |
+| app4 | 71 | 23,7% |
+| **Total** | **300** | **100%** |
+
+Keempat instance menerima request. Dibandingkan skenario tiga instance, skenario empat instance mencatat waktu pengujian dan latensi rata-rata yang lebih rendah. Pada pengujian ini, penambahan satu backend meningkatkan hasil performa simulasi.
 
 ## Hasil Vertical Scaling (1 instance besar)
-- Latensi/kegagalan dibanding horizontal: ...
+Setelah pengujian empat instance selesai, konfigurasi tersebut dihentikan dan diganti dengan konfigurasi vertical scaling. Pada skenario ini hanya satu instance aplikasi yang dijalankan, dengan batas resource yang dikonfigurasi sebesar 2 CPU dan 1 GB RAM.
+
+Perintah yang digunakan:
+
+```powershell
+docker compose -f docker-compose.4.yml down
+docker compose -f docker-compose.vertical.yml up --build -d
+```
+
+Status container diperiksa menggunakan:
+
+```powershell
+docker compose -f docker-compose.vertical.yml ps
+```
+
+Hasil pemeriksaan menunjukkan dua container aktif, yaitu satu container aplikasi `app1` dan satu container `nginx`.
+
+Load test kembali dilakukan dengan 300 request dan concurrency maksimum 30 thread.
+
+Hasil pengujian:
+
+| Metrik | Hasil |
+|---|---:|
+| Total request | 300 |
+| Request berhasil | 300 |
+| Request gagal | 0 |
+| Total waktu | 1,80 detik |
+| Latensi rata-rata | 140,78 ms |
+| Latensi maksimum | 1.792,29 ms |
+
+**Distribusi request per instance:**
+
+| Instance | Jumlah request | Persentase |
+|---|---:|---:|
+| app1-vertical | 300 | 100% |
+| **Total** | **300** | **100%** |
+
+Seluruh request ditangani oleh satu instance aplikasi. Hasil ini sesuai dengan konsep vertical scaling, yaitu meningkatkan resource pada satu instance tanpa menambah jumlah instance aplikasi.
+
+Jika dibandingkan dengan horizontal scaling empat instance, vertical scaling memiliki waktu pengujian lebih lama (1,80 detik dibandingkan 1,07 detik) dan latensi rata-rata lebih tinggi (140,78 ms dibandingkan 88,43 ms). Ketiga skenario sama-sama berhasil memproses 300 request tanpa kegagalan.
+
+Pada simulasi ini, horizontal scaling empat instance memberikan hasil terbaik. Vertical scaling tetap dapat meningkatkan kapasitas satu server, tetapi seluruh request bergantung pada satu instance sehingga terdapat risiko single point of failure apabila instance tersebut mengalami gangguan.
 
 ## Log Penggunaan AI (Level 2)
 
