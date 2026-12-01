@@ -50,6 +50,147 @@ tugas-10-arsitektur-cloud-skalabel/
 └── bukti/          # Output load test (horizontal vs vertical), screenshot docker compose ps
 ```
 
+
+## Cara Menjalankan Pengujian
+
+### 1. Horizontal Scaling — 3 Instance
+
+```powershell
+docker compose up --build -d
+docker compose ps
+python load_test.py
+```
+
+Pastikan `app1`, `app2`, `app3`, dan `nginx` aktif.
+
+### 2. Horizontal Scaling — 4 Instance
+
+```powershell
+docker compose down
+docker compose -f docker-compose.4.yml up --build -d
+docker compose -f docker-compose.4.yml ps
+python load_test.py
+```
+
+Pastikan `app1`, `app2`, `app3`, `app4`, dan `nginx` aktif.
+
+### 3. Vertical Scaling — 1 Instance Besar
+
+```powershell
+docker compose -f docker-compose.4.yml down
+docker compose -f docker-compose.vertical.yml up --build -d
+docker compose -f docker-compose.vertical.yml ps
+python load_test.py
+```
+
+Pastikan hanya satu instance aplikasi (`app1`) dan satu Nginx yang aktif. Konfigurasi menetapkan batas resource 2 CPU dan 1 GB RAM melalui `deploy.resources.limits`. Penerapan batas resource dapat bergantung pada versi/implementasi Docker Compose yang digunakan.
+
+## 1. Bukti Distribusi Beban dari Load Test Horizontal
+
+### Horizontal Scaling — 3 Instance
+
+Pengujian menggunakan 300 request dengan concurrency maksimum 30 thread.
+
+| Instance | Request | Persentase |
+|---|---:|---:|
+| app1 | 105 | 35,0% |
+| app2 | 104 | 34,7% |
+| app3 | 91 | 30,3% |
+| **Total** | **300** | **100%** |
+
+Seluruh 300 request berhasil diproses dan tidak terdapat request gagal. Hasil ini membuktikan bahwa Nginx mendistribusikan request ke ketiga backend aplikasi.
+
+Metrik pengujian:
+- Total waktu: 1,67 detik.
+- Latensi rata-rata: 162,09 ms.
+- Latensi maksimum: 1.025,58 ms.
+- Request gagal: 0.
+
+### Horizontal Scaling — 4 Instance
+
+Setelah menambahkan app4, pengujian yang sama dilakukan kembali.
+
+| Instance | Request | Persentase |
+|---|---:|---:|
+| app1 | 86 | 28,7% |
+| app2 | 72 | 24,0% |
+| app3 | 71 | 23,7% |
+| app4 | 71 | 23,7% |
+| **Total** | **300** | **100%** |
+
+Seluruh 300 request berhasil diproses dan tidak terdapat request gagal. Keempat instance menerima request dari Nginx.
+
+Metrik pengujian:
+- Total waktu: 1,07 detik.
+- Latensi rata-rata: 88,43 ms.
+- Latensi maksimum: 489,22 ms.
+- Request gagal: 0.
+
+## 2. Perbandingan Horizontal Scaling dan Vertical Scaling
+
+### Vertical Scaling — 1 Instance Besar
+
+Pada skenario vertical scaling, seluruh request diarahkan ke satu instance aplikasi.
+
+| Instance | Request | Persentase |
+|---|---:|---:|
+| app1-vertical | 300 | 100% |
+| **Total** | **300** | **100%** |
+
+Metrik pengujian:
+- Total waktu: 1,80 detik.
+- Latensi rata-rata: 140,78 ms.
+- Latensi maksimum: 1.792,29 ms.
+- Request gagal: 0.
+
+### Ringkasan Perbandingan
+
+| Metrik | Horizontal 3 | Horizontal 4 | Vertical 1 |
+|---|---:|---:|---:|
+| Jumlah instance aplikasi | 3 | 4 | 1 |
+| Request berhasil | 300 | 300 | 300 |
+| Request gagal | 0 | 0 | 0 |
+| Total waktu | 1,67 s | **1,07 s** | 1,80 s |
+| Latensi rata-rata | 162,09 ms | **88,43 ms** | 140,78 ms |
+| Latensi maksimum | 1.025,58 ms | **489,22 ms** | 1.792,29 ms |
+
+Berdasarkan hasil pengujian, Horizontal Scaling dengan empat instance memberikan performa terbaik di antara ketiga skenario, dengan waktu pengujian 1,07 detik dan latensi rata-rata 88,43 ms. Penambahan instance memungkinkan request dibagikan ke lebih banyak backend.
+
+Vertical Scaling dengan satu instance besar juga berhasil memproses semua request, tetapi seluruh beban tetap bergantung pada satu instance. Jika instance tersebut gagal, tidak ada instance aplikasi lain dalam skenario ini yang dapat melanjutkan layanan. Horizontal Scaling dengan beberapa backend memberikan peluang ketersediaan yang lebih baik, selama Load Balancer memiliki health check dan dapat mengeluarkan backend yang tidak sehat.
+
+Untuk skenario *thundering herd* TicketGo, Horizontal Scaling lebih sesuai sebagai pendekatan untuk menambah kapasitas aplikasi dengan menambahkan beberapa instance dan membagi request melalui Load Balancer. Namun, Load Balancer, database, cache, dan komponen lain tetap harus dirancang agar tidak menjadi bottleneck.
+
+Hasil ini hanya menggambarkan pengujian lokal dengan 300 request. Pengujian tersebut tidak membuktikan bahwa sistem telah mampu menangani satu juta pengguna dalam satu menit. Performa juga dipengaruhi sumber daya laptop, Docker, jaringan lokal, dan variasi waktu eksekusi.
+
+## 3. Keterbatasan Simulasi Dibandingkan Auto-scaling Cloud
+
+Pada simulasi ini, penambahan instance dilakukan secara manual dengan memilih konfigurasi Docker Compose dan menjalankan perintah dari terminal. Sistem belum dapat mendeteksi lonjakan trafik dan menambah atau mengurangi instance secara otomatis.
+
+Pada cloud sungguhan, misalnya AWS Auto Scaling Group, jumlah instance dapat disesuaikan otomatis berdasarkan metrik dan kebijakan yang ditentukan. Agar proses manual pada simulasi dapat dikembangkan menjadi otomatis, dibutuhkan komponen berikut:
+
+1. **Metric collector/monitoring:** mengumpulkan metrik CPU, memori, jumlah request, jumlah koneksi, dan latency.
+2. **Auto-scaler/policy:** mengevaluasi metrik dan menentukan kapan instance perlu ditambah atau dikurangi berdasarkan ambang batas.
+3. **Orchestrator/provisioner:** membuat dan menghentikan instance sesuai keputusan auto-scaler.
+4. **Health check:** memastikan instance sehat dan siap menerima request.
+5. **Service discovery dan Load Balancer:** mendaftarkan instance baru ke pool backend dan berhenti mengirim trafik ke instance yang tidak sehat atau akan dihentikan.
+6. **Cooldown serta batas minimum/maksimum:** mencegah scaling terlalu sering dan mengendalikan jumlah instance serta biaya.
+
+Simulasi lokal juga belum mencakup seluruh kebutuhan sistem tiket produksi, seperti database, cache, antrean transaksi, proteksi pembelian tiket ganda, distribusi geografis, dan kapasitas jaringan.
+
+## Kesimpulan
+
+Praktikum berhasil membangun simulasi arsitektur cloud skalabel menggunakan Docker Compose dan Nginx sebagai Load Balancer. Hasil load test membuktikan request dapat didistribusikan ke tiga maupun empat instance aplikasi. Ketiga skenario berhasil memproses 300 request tanpa kegagalan.
+
+Horizontal Scaling dengan empat instance memberikan hasil terbaik pada pengujian ini, sedangkan Vertical Scaling memproses seluruh request melalui satu instance. Praktikum juga menunjukkan bahwa penambahan instance masih dilakukan manual dan belum menggunakan mekanisme auto-scaling berbasis metrik.
+
+## Bukti yang Dikumpulkan
+
+Simpan bukti berikut di folder `bukti/`:
+- Output load test dan screenshot skenario horizontal 3 instance.
+- Output load test dan screenshot skenario horizontal 4 instance.
+- Output load test dan screenshot skenario vertical scaling.
+- Screenshot `docker compose ps` untuk setiap skenario.
+
 ## Rubrik Penilaian (Tugas 10)
 
 | Komponen | Bobot | Kriteria |
