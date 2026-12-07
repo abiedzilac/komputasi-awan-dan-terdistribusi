@@ -10,7 +10,12 @@
 
 set -euo pipefail
 
+SOURCE_DIR="/data/penting"
+BACKUP_ROOT="/data/backup"
 LOG_FILE="/opt/provision/provision.log"
+CRON_FILE="/etc/cron.d/backup-otomatis"
+
+mkdir -p "$(dirname "$LOG_FILE")" "$SOURCE_DIR" "$BACKUP_ROOT" 
 
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | tee -a "$LOG_FILE"
