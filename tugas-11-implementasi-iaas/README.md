@@ -34,9 +34,45 @@ docker run --rm -it foodgo-custom-vm
 
 ## Analisis yang Wajib Ditulis di `README.md`
 
-1. Jelaskan mengapa skenario ini termasuk **IaaS** (bukan PaaS/SaaS) — kaitkan dengan siapa yang bertanggung jawab mengelola apa (OS, runtime, aplikasi) di model IaaS.
-2. Jelaskan **perbedaan Docker container vs VM sungguhan** (isolasi kernel, overhead, use case mana yang lebih cocok untuk container vs VM) — dan kapan simulasi Docker ini **tidak cukup** merepresentasikan IaaS asli (mis. jika perusahaan butuh kernel Linux custom atau OS berbeda dari host).
-3. Estimasi kasar: jika ini benar-benar di-deploy ke VM cloud (mis. AWS EC2 t2.micro Free Tier), instance seperti apa yang dibutuhkan dan berapa biayanya jika keluar dari batas free tier?
+### 1. Jelaskan mengapa skenario ini termasuk **IaaS** (bukan PaaS/SaaS) — kaitkan dengan siapa yang bertanggung jawab mengelola apa (OS, runtime, aplikasi) di model IaaS.
+
+Implementasi ini mensimulasikan karakteristik **Infrastructure as a Service (IaaS)** karena pengguna mengelola sistem operasi dan lingkungan server yang digunakan untuk menjalankan aplikasi atau script. Pengguna menentukan base image, memasang paket yang dibutuhkan, mengatur direktori, membuat konfigurasi cron, dan menjalankan script otomasi.
+
+Pada model IaaS, penyedia layanan bertanggung jawab terhadap infrastruktur fisik, jaringan, storage dasar, dan lapisan virtualisasi. Pengguna bertanggung jawab mengelola sistem operasi, konfigurasi server, middleware/runtime, aplikasi, serta data yang dijalankan di atasnya.
+
+Perbedaannya dengan model lain:
+- **IaaS:** pengguna memiliki kendali lebih besar terhadap OS, konfigurasi server, dan aplikasi.
+- **PaaS:** penyedia mengelola OS dan runtime; pengguna lebih berfokus pada aplikasi dan data.
+- **SaaS:** pengguna langsung memakai aplikasi jadi dan tidak mengelola server maupun OS.
+
+Docker pada tugas ini adalah media simulasi untuk provisioning server. Docker container sendiri bukan layanan IaaS cloud yang sesungguhnya.
+
+### 2. Jelaskan **perbedaan Docker container vs VM sungguhan** (isolasi kernel, overhead, use case mana yang lebih cocok untuk container vs VM) — dan kapan simulasi Docker ini **tidak cukup** merepresentasikan IaaS asli (mis. jika perusahaan butuh kernel Linux custom atau OS berbeda dari host).
+
+| Aspek | Docker container | VM sungguhan |
+|---|---|---|
+| Kernel | Berbagi kernel dengan host | Memiliki kernel guest sendiri |
+| Isolasi | Isolasi proses dan resource pada level OS | Isolasi melalui hypervisor |
+| Overhead | Relatif ringan dan cepat dijalankan | Lebih besar karena menjalankan OS guest |
+| Startup | Umumnya cepat | Umumnya lebih lama |
+| Fleksibilitas OS | Menggunakan kernel host | Dapat menjalankan kernel/OS guest berbeda yang didukung hypervisor |
+| Penggunaan | Aplikasi, service, dan otomasi ringan | Kebutuhan OS khusus, kernel khusus, atau isolasi VM yang lebih kuat |
+
+Container cocok untuk aplikasi yang membutuhkan deployment cepat, penggunaan resource efisien, dan lingkungan yang konsisten. VM lebih sesuai ketika perusahaan membutuhkan kernel Linux yang dikustomisasi, sistem operasi berbeda dari host, atau batas isolasi virtualisasi yang lebih kuat.
+
+Simulasi Docker ini tidak sepenuhnya merepresentasikan IaaS asli. Contohnya, container tidak menyediakan kernel Linux tersendiri. Jika perusahaan membutuhkan kernel custom atau OS yang berbeda dari host, perusahaan memerlukan VM sungguhan melalui hypervisor atau layanan cloud seperti Amazon EC2.
+
+### 3. Estimasi kasar: jika ini benar-benar di-deploy ke VM cloud (mis. AWS EC2 t2.micro Free Tier), instance seperti apa yang dibutuhkan dan berapa biayanya jika keluar dari batas free tier?
+
+Sebagai ilustrasi, instance **EC2 t2.micro** memiliki 1 vCPU dan RAM 1 GiB. Spesifikasi ini dapat digunakan untuk simulasi backup sederhana dengan volume data kecil dan aktivitas rendah.
+
+Halaman resmi AWS menampilkan harga On-Demand Linux t2.micro sebesar **US$0,0116 per jam untuk region US East (N. Virginia)**. Dengan asumsi 730 jam per bulan:
+
+- Perkiraan biaya instance: 730 × US$0,0116 = **US$8,47 per bulan**.
+- Perkiraan tersebut belum memasukkan biaya EBS/storage, transfer data, alamat IPv4 publik, pajak, dan biaya tambahan lain.
+- Harga tersebut bukan harga khusus region Jakarta. Harga aktual bergantung pada region dan konfigurasi yang dipilih.
+
+Jika penggunaan melewati batas gratis yang berlaku pada akun dan periode penawaran, biaya akan mengikuti tarif layanan yang digunakan. Karena ketentuan Free Tier dapat berubah, estimasi akhir harus diperiksa kembali melalui AWS Pricing Calculator.
 
 ## Struktur Submission
 
