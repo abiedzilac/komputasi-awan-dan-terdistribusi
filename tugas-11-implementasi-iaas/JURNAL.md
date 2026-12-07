@@ -1,13 +1,17 @@
 # Jurnal Proses — Tugas 11
 
 ## Pemilihan skenario otomasi
-- Skenario dipilih & alasan: ...
+- **Skenario dipilih:** Backup otomatis terjadwal.
+- **Alasan:** Perusahaan membutuhkan salinan data penting secara berkala untuk mengurangi risiko kehilangan data. Skenario ini dipilih karena prosesnya dapat dijalankan otomatis menggunakan cron dan hasilnya dapat diverifikasi melalui direktori backup yang memiliki timestamp.
 
 ## Kendala saat build/run
-- ...
+- **Build image:** Isi sesuai hasil yang kamu alami. Contoh jika tidak ada kendala: Proses build Docker berhasil menggunakan base image Ubuntu 22.04 dan paket cron serta rsync berhasil diinstal.
+- **Menjalankan container:** Isi sesuai hasil pengujian. Contoh: Container berjalan dan script provisioning dieksekusi melalui ENTRYPOINT.
+- **Otomasi cron:** Isi sesuai hasil pengujian. Contoh: Perlu menunggu pergantian menit untuk melihat direktori backup berikutnya dibuat secara otomatis.
 
 ## Bukti otomasi berjalan
-- Ringkasan hasil (detail lengkap di folder bukti/): ...
+- **Ringkasan hasil:** Saat container dinyalakan, provisioning membuat direktori sumber dan tujuan backup, menjalankan backup pertama, kemudian mengaktifkan cron. Backup berikutnya dijadwalkan setiap satu menit. Pastikan ringkasan ini sesuai dengan hasil pengujian aktual.
+- **Detail bukti:** Disimpan di folder `bukti/`, meliputi proses build, container berjalan, log provisioning, cron aktif, hasil backup, dan backup periodik.
 
 ## Log Penggunaan AI (Level 2)
 
