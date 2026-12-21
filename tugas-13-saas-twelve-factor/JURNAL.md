@@ -1,10 +1,10 @@
 # Jurnal Proses — Tugas 13
 
 ## Proses audit
-- Pelanggaran yang ditemukan pertama kali vs yang baru ketemu setelah diskusi ulang: ...
+- Pelanggaran yang ditemukan pertama kali vs yang baru ketemu setelah diskusi ulang: Temuan awal berfokus pada konfigurasi yang ditulis langsung di kode, yaitu URL database, API key pembayaran, dan path log. Setelah pemeriksaan ulang, ditemukan juga dependency `requests` yang diimpor tetapi belum dideklarasikan. Untuk Factor I, file yang diberikan belum cukup untuk membuktikan ada atau tidaknya pengelolaan repository/deploy, sehingga bagian tersebut dicatat sebagai pemeriksaan alur kerja, bukan pelanggaran yang dipastikan dari kode.
 
 ## Proses perbaikan
-- Kendala saat membuat `fixed_app.py`: ...
+- Kendala saat membuat `fixed_app.py`: 
 
 ## Log Penggunaan AI (Level 2)
 
