@@ -10,12 +10,19 @@ Aplikasi SaaS sering **rusak saat dipindahkan** dari laptop developer ke lingkun
 
 Di folder `app/` disediakan **aplikasi contoh yang sengaja melanggar beberapa prinsip Twelve-Factor App** (`bad_app.py`). Tugas kalian:
 
-1. **Audit** — temukan dan catat pelanggaran terhadap 3 faktor berikut (fokus tugas ini, sesuai arahan materi):
-   - **Factor I — Codebase**: satu codebase yang dilacak di version control, banyak deploy.
-   - **Factor II — Dependencies**: deklarasikan & isolasi dependency secara eksplisit, jangan asumsikan package "sudah pasti ada" di sistem.
-   - **Factor III — Config**: simpan konfigurasi (kredensial, endpoint, feature flag) di **environment variable**, bukan hardcoded di kode.
-2. **Perbaiki** `bad_app.py` menjadi versi yang sesuai Twelve-Factor App — simpan versi perbaikan sebagai `app/fixed_app.py` (biarkan `bad_app.py` apa adanya sebagai bukti "before").
-3. Tulis **laporan audit** (gunakan [`AUDIT-TEMPLATE.md`](AUDIT-TEMPLATE.md)) yang memetakan tiap pelanggaran ke perbaikannya.
+## Ringkasan Hasil Audit
+
+Berdasarkan hasil audit terhadap aplikasi, ditemukan beberapa ketidaksesuaian terhadap prinsip Twelve-Factor App, khususnya pada Factor I (Codebase), Factor II (Dependencies), dan Factor III (Config).
+
+Pada Factor I (Codebase), pengelolaan codebase perlu menggunakan version control dan satu basis kode untuk setiap lingkungan deployment. Pemeriksaan melalui file aplikasi belum cukup untuk memastikan penerapan prinsip ini secara keseluruhan.
+
+Pada Factor II (Dependencies), ditemukan bahwa aplikasi menggunakan library `requests`, tetapi dependency tersebut perlu dideklarasikan agar dapat dipasang secara konsisten pada lingkungan yang berbeda. Perbaikan dilakukan dengan menambahkan file `requirements.txt` yang berisi `requests==2.32.4`.
+
+Pada Factor III (Config), ditemukan konfigurasi seperti URL database, API key pembayaran, endpoint payment gateway, dan lokasi file log yang sebelumnya ditulis langsung di dalam kode. Perbaikan dilakukan dengan memindahkan konfigurasi tersebut ke environment variable sehingga lebih fleksibel dan tidak bergantung pada lingkungan pengembangan tertentu.
+
+Hasil pengujian menunjukkan bahwa dependency berhasil dikenali dan terpasang. Ketika aplikasi dijalankan tanpa mengatur `DATABASE_URL`, aplikasi menampilkan pesan error yang menunjukkan bahwa environment variable tersebut wajib diisi. Setelah konfigurasi dilengkapi, aplikasi dapat menjalankan proses inisialisasi dan menghasilkan file log. Pengujian tambahan dengan menghapus `PAYMENT_API_KEY` juga berhasil menunjukkan bahwa aplikasi dapat mendeteksi konfigurasi yang belum tersedia.
+
+Secara keseluruhan, perbaikan berhasil meningkatkan kesesuaian aplikasi terhadap prinsip Twelve-Factor App, terutama dalam pengelolaan dependency dan konfigurasi. Aplikasi menjadi lebih fleksibel, portabel, serta lebih mudah dijalankan pada lingkungan yang berbeda.
 
 ## Petunjuk yang Harus Dicari di `bad_app.py`
 
