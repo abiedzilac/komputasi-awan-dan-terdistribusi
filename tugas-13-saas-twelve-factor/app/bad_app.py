@@ -9,7 +9,7 @@ menemukan pelanggaran prinsip Twelve-Factor App di dalamnya, bukan
 menjalankan aplikasi ini sebagai aplikasi produksi.)
 """
 
-import requests  # dipakai tapi tidak pernah dicantumkan di file dependency manapun
+import requests  
 
 DATABASE_URL = "postgresql://admin:SuperSecret123@db.internal.foodgo.com:5432/orders"
 PAYMENT_API_KEY = "sk_live_4f9a8b2c1d3e4f5a6b7c8d9e0f1a2b3c"
