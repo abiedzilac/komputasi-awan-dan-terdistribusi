@@ -15,7 +15,7 @@ NAMA_KELOMPOK = "Kelompok Supreme"
 def index():
     # TODO 1: kembalikan response yang menampilkan NAMA_KELOMPOK dan
     # waktu server saat ini (datetime.datetime.now()).
-        waktu_server = datetime.datetime.now().astimezone().strftime("%d-%m-%Y %H:%M:%S %Z")
+    waktu_server = datetime.datetime.now().astimezone().strftime("%d-%m-%Y %H:%M:%S %Z")
     return f"""
     <!DOCTYPE html>
     <html lang="id">
