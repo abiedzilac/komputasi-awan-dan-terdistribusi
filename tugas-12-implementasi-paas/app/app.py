@@ -69,7 +69,13 @@ def index():
 @app.route("/health")
 def health():
     # TODO 2: kembalikan JSON status sehat, mis. {"status": "ok", "timestamp": ...}
-    return jsonify({"status": "TODO"})
+    waktu_server = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    return jsonify({
+        "status": "ok",
+        "application": "FoodGo",
+        "group": NAMA_KELOMPOK,
+        "timestamp": waktu_server
+    }), 200
 
 
 if __name__ == "__main__":
