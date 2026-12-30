@@ -8,7 +8,7 @@
 - Error build/start yang ditemui dan cara mengatasinya: ...
 
 ## Link aplikasi aktif
-- ...
+- abied.pythonanywhere.com 
 
 ## Log Penggunaan AI (Level 2)
 
