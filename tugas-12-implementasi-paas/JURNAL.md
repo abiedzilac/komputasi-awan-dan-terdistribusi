@@ -1,23 +1,24 @@
 # Jurnal Proses — Tugas 12
 
 ## Platform PaaS dipilih
-- Nama platform: Render (Web Service — Free)
-- Alasan Pemilihan : Render dipilih karena mendukung deployment aplikasi Python Flask melalui repository GitHub. Proses build dan menjalankan aplikasi dapat dikonfigurasi melalui Build Command dan Start Command tanpa mengelola sistem operasi server secara manual. Tier Free dapat digunakan untuk kebutuhan praktikum, dengan memperhatikan batasan layanan gratis.
+- Nama platform: PythonAnywhere (Free Tier)
+- Alasan Pemilihan: PythonAnywhere dipilih karena mendukung deployment aplikasi Python Flask melalui lingkungan web terkelola. Platform menyediakan dashboard pengelolaan aplikasi, runtime Python, integrasi WSGI, dan domain publik tanpa perlu mengelola sistem operasi server secara langsung. Layanan gratis sesuai untuk kebutuhan praktikum aplikasi sederhana.
 
 ## Kendala saat deploy
 - Error build/start yang ditemui dan cara mengatasinya:
   Pada tahap persiapan, terdapat kendala pada PowerShell ketika mengaktifkan virtual environment karena kebijakan Execution Policy Windows memblokir eksekusi script `Activate.ps1`.
 
-  Kendalanya diatasi dengan menjalankan perintah:
+  Kendala tersebut diatasi dengan menjalankan perintah:
 
   `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
 
-  Setelah itu, virtual environment berhasil diaktifkan dan dependensi aplikasi dapat diinstal menggunakan perintah `pip install -r requirements.txt`.
+  Setelah itu, berdasarkan catatan pengerjaan awal, virtual environment berhasil diaktifkan dan dependensi aplikasi diinstal menggunakan `pip install -r requirements.txt`.
 
-  Pada proses deployment Render, konfigurasi dilakukan dengan menggunakan Root Directory `app`, Build Command `pip install -r requirements.txt`, dan Start Command `gunicorn app:app`.
-
+  Panduan deployment awal menggunakan Render, tetapi hasil deployment akhir yang terdokumentasi menggunakan PythonAnywhere. Screenshot dashboard, instalasi library, halaman utama, dan health check menjadi bukti pengerjaan. Halaman utama menampilkan identitas kelompok dan waktu server, sedangkan endpoint `/health` menampilkan status `ok`. Tidak terdapat catatan error spesifik pada deployment PythonAnywhere dalam dokumentasi yang tersedia.
+  
 ## Link aplikasi aktif
-- abied.pythonanywhere.com 
+- Halaman utama: https://abied.pythonanywhere.com/
+- Health check: https://abied.pythonanywhere.com/health 
 
 ## Log Penggunaan AI (Level 2)
 
