@@ -36,6 +36,25 @@ Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungk
 2. Tabel perbandingan **tanggung jawab kalian vs tanggung jawab platform** (kaitkan ke *Shared Responsibility* yang akan dibahas lebih dalam di Tugas 14).
 3. Apa yang terjadi jika aplikasi kalian butuh **library sistem operasi khusus** yang tidak didukung platform PaaS (mis. driver khusus) — jelaskan kapan justru IaaS/kontainer custom (Tugas 11) lebih tepat dibanding PaaS.
 
+- Halaman utama: https://abied.pythonanywhere.com/
+- Health check: https://abied.pythonanywhere.com/health
+
+Pada PaaS, pengembang berfokus pada kode dan konfigurasi aplikasi, sedangkan penyedia layanan mengelola sebagian besar infrastruktur dan lingkungan eksekusi. Pada IaaS, pengembang memiliki kontrol lebih besar terhadap server, tetapi juga menanggung lebih banyak pekerjaan administrasi.
+
+| Komponen | Tanggung jawab kelompok pada PaaS | Tanggung jawab platform PaaS | Jika menggunakan IaaS |
+|---|---|---|---|
+| Infrastruktur fisik | Tidak mengelola perangkat keras. | Mengelola server fisik dan infrastruktur jaringan. | Penyedia IaaS mengelola perangkat keras dan virtualisasi. |
+| Sistem operasi | Menggunakan lingkungan yang tersedia. | Memelihara OS dan patch keamanan platform. | Kelompok mengelola dan memperbarui OS pada VM. |
+| Web server dan WSGI | Menyesuaikan konfigurasi aplikasi dengan platform. | Menyediakan lingkungan web server dan integrasi WSGI. | Kelompok memasang dan mengonfigurasi web server serta WSGI server. |
+| Runtime Python | Memilih versi yang didukung dan mengatur dependensi aplikasi. | Menyediakan runtime yang didukung. | Kelompok memasang dan memelihara runtime Python. |
+| Library aplikasi | Mendeklarasikan, memasang, dan memperbarui dependensi Flask. | Menyediakan lingkungan untuk menjalankan dependensi. | Kelompok mengelola dependensi aplikasi dan sistem. |
+| Port dan jaringan | Mengikuti konfigurasi layanan web yang tersedia. | Mengelola routing publik dan jaringan platform. | Kelompok mengatur port, firewall VM, dan reverse proxy bila diperlukan. |
+| HTTPS/TLS | Menggunakan HTTPS dan memastikan konfigurasi aplikasi aman. | Menyediakan dukungan HTTPS pada domain layanan. | Kelompok mengonfigurasi TLS dan pembaruan sertifikat apabila tidak memakai layanan terkelola. |
+| Kode dan data aplikasi | Mengembangkan, menguji, mengamankan kode dan melindungi data. | Menjaga keamanan infrastruktur platform. | Kelompok tetap bertanggung jawab atas kode dan data. |
+| Monitoring | Memeriksa endpoint `/health`, log, dan masa aktif aplikasi. | Menyediakan fasilitas dashboard dan log platform. | Kelompok menyiapkan monitoring server dan aplikasi sesuai kebutuhan. |
+
+Dalam implementasi FoodGo ini, kelompok tidak perlu menyiapkan VM, memasang sistem operasi server, melakukan patching OS, atau membangun konfigurasi web server publik dari awal. Kelompok tetap bertanggung jawab atas kode Flask, dependensi, pengujian endpoint, serta konfigurasi dan keamanan aplikasi. PaaS mengurangi pekerjaan administrasi server, bukan menghilangkan seluruh tanggung jawab keamanan pengembang.
+
 ## Struktur Submission
 
 ```
